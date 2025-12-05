@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Topics by Source - Adaptive Learning System{% endblock %}
+
+{% block content %}
+<div class="topics-container">
+    <div class="topics-header">
+        <h2>Topics by Source</h2>
+        <p>Topics organized by their source materials, ordered by most recently added</p>
+    </div>
+    
+    {% if sources_with_topics %}
+        {% for source in sources_with_topics %}
+        <div class="source-section">
+            <h3 class="source-name">{{ source.name }}</h3>
+            <p class="source-path">{{ source.file_path }}</p>
+            
+            {% if source.topics %}
+                <ul class="topic-list">
+                    {% for topic in source.topics %}
+                    <li class="topic-item">{{ topic }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-topics">No topics extracted from this source.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-sources">
+            <p>No sources have been added to the system yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.topics-container {
+    margin: 20px 0;
+}
+
+.topics-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.topics-header h2 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.topics-header p {
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+.source-section {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.source-section:last-child {
+    border-bottom: none;
+}
+
+.source-name {
+    color: #2c3e50;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+}
+
+.source-path {
+    color: #6c757d;
+    font-size: 0.9rem;
+    font-family: 'Monaco', 'Consolas', monospace;
+    margin: 0 0 20px 0;
+    word-break: break-all;
+}
+
+.topic-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.topic-item {
+    padding: 8px 0;
+    color: #495057;
+    font-size: 1rem;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.topic-item:last-child {
+    border-bottom: none;
+}
+
+.no-topics, .no-sources {
+    color: #6c757d;
+    font-style: italic;
+    text-align: center;
+    margin: 20px 0;
+}
+
+@media (max-width: 768px) {
+    .source-path {
+        font-size: 0.8rem;
+    }
+    
+    .source-name {
+        font-size: 1.2rem;
+    }
+}
+</style>
+{% endblock %}

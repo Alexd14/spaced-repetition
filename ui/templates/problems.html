@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Practice Problems - Adaptive Learning System{% endblock %}
+
+{% block content %}
+<div class="problems-container">
+    {% if not problems %}
+        <div class="no-problems">
+            <p>All caught up</p>
+        </div>
+    {% else %}
+        <div class="problems-header">
+            <h2>Problem Set</h2>
+            <p>{{ problems|length }} problem{{ 's' if problems|length != 1 else '' }} • {{ total_time }} estimated</p>
+        </div>
+        
+        {% for problem in problems %}
+        <div class="problem-card" id="problem-{{ problem.problem_id }}">
+            <div class="problem-header">
+                <h3>{{ loop.index }}.</h3>
+                <button onclick="copyProblem('{{ problem.problem_id }}')" class="btn btn-copy" title="Copy question and solution">
+                    Copy
+                </button>
+            </div>
+            
+            <div class="problem-content">
+                <div class="question">
+                    <div class="question-text" data-raw-question="{{ problem.question | e }}">{{ problem.question | safe }}</div>
+                </div>
+                
+                <details class="solution-details">
+                    <summary>Solution</summary>
+                    <div class="solution-content">
+                        <p><strong>Difficulty:</strong> {{ problem.difficulty }}</p>
+                        <div class="solution-text" data-raw-solution="{{ problem.solution | e }}">{{ problem.solution | safe }}</div>
+                    </div>
+                </details>
+                
+                {% if problem.problem_id not in answered_problem_ids %}
+                <div class="action-buttons" id="buttons-{{ problem.problem_id }}">
+                    <button onclick="answerProblem('{{ problem.problem_id }}', 1)" class="btn btn-correct">Correct</button>
+                    <button onclick="answerProblem('{{ problem.problem_id }}', 0)" class="btn btn-incorrect">Incorrect</button>
+                </div>
+                {% else %}
+                <div class="answered-state">
+                    <p>{{ 'correct' if problem_outcomes[problem.problem_id] == 1 else 'incorrect' }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+    {% endif %}
+</div>
+{% endblock %}

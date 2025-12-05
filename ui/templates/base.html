@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Adaptive Learning System{% endblock %}</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+
+        async function answerProblem(problemId, correct) {
+            try {
+                const response = await fetch(`/answer/${problemId}/${correct}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const buttonsDiv = document.getElementById(`buttons-${problemId}`);
+                    buttonsDiv.innerHTML = `<div class="answered-state"><p>${data.result}</p></div>`;
+                } else {
+                    console.error('Error:', data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function copyProblem(problemId) {
+            const problemCard = document.getElementById(`problem-${problemId}`);
+            const questionText = problemCard.querySelector('.question-text').getAttribute('data-raw-question');
+            const solutionText = problemCard.querySelector('.solution-text').getAttribute('data-raw-solution');
+            
+            const xmlContent = `<question>\n${questionText.trim()}\n</question>\n\n<solution>\n${solutionText.trim()}\n</solution>`;
+            
+            navigator.clipboard.writeText(xmlContent).then(() => {
+                const button = problemCard.querySelector('.btn-copy');
+                const originalText = button.textContent;
+                button.textContent = 'Copied';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+    </script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header></header>
+        
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for category, message in messages %}
+                            <div class="message message-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

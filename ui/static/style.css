@@ -1,0 +1,286 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f8f9fa;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    font-weight: 300;
+}
+
+main {
+    flex: 1;
+}
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.message-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.message-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.message-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.problems-container {
+    margin-bottom: 40px;
+}
+
+.problems-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.problems-header h2 {
+    color: #000000;
+    margin-bottom: 10px;
+}
+
+.problems-header p {
+    color: #000000;
+    font-size: 1.1rem;
+}
+
+.no-problems {
+    padding: 20px 0;
+}
+
+.no-problems p {
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+.problem-card {
+    margin-bottom: 60px;
+}
+
+.problem-header {
+    padding: 0 0 15px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.problem-header h3 {
+    color: #2c3e50;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.answered-badge {
+    color: #2c3e50;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.problem-content {
+    padding: 0;
+}
+
+.question-text {
+    margin-bottom: 20px;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.solution-details {
+    margin: 20px 0;
+}
+
+.solution-details summary {
+    padding: 12px 0;
+    cursor: pointer;
+    font-weight: 600;
+    color: #495057;
+    border: none;
+    outline: none;
+}
+
+.solution-content {
+    padding: 20px 0;
+}
+
+.solution-text {
+    margin-top: 15px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.btn-correct {
+    background: #2c3e50;
+    color: white;
+    border: 1px solid #2c3e50;
+    margin-right: 10px;
+    padding: 8px 16px;
+}
+
+.btn-incorrect {
+    background: #6c757d;
+    color: white;
+    border: 1px solid #6c757d;
+    padding: 8px 16px;
+}
+
+.btn-copy {
+    background: none;
+    color: #333;
+    border: none;
+    padding: 0;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.action-buttons {
+    margin-top: 30px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #dee2e6;
+    text-align: left;
+}
+
+.answered-state {
+    margin-top: 25px;
+    text-align: left;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.session-footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid #e9ecef;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 0;
+    margin-top: 40px;
+    border-top: 1px solid #e9ecef;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.MathJax {
+    font-size: 1.1em !important;
+}
+
+/* Better formatting for mathematical content */
+
+/* Step-by-step math formatting */
+.question-text p,
+.solution-text p {
+    margin-bottom: 12px;
+}
+
+/* Bold mathematical labels */
+.question-text strong,
+.solution-text strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .problem-content {
+        padding: 20px;
+    }
+    
+    .question-text {
+        padding: 15px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+    
+    .action-buttons .btn {
+        display: block;
+        width: 100%;
+        margin: 5px 0;
+    }
+}

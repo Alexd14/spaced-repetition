@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Topic Graph - Adaptive Learning System{% endblock %}
+
+{% block content %}
+<div class="graph-container">
+    <div class="graph-header">
+        <h2>Topic Dependencies</h2>
+        <div class="legend">
+            <span class="legend-item"><span class="color-box red"></span>Low Memory (0%)</span>
+            <span class="legend-item"><span class="color-box yellow"></span>Moderate (50%)</span>
+            <span class="legend-item"><span class="color-box green"></span>High Memory (100%)</span>
+        </div>
+    </div>
+    
+    <div id="graph-network" style="width: 100%; height: 600px; border: 1px solid #ddd;"></div>
+    
+    <div id="combined-details" class="combined-details" style="display: none;">
+        <h3 id="combined-title"></h3>
+        <p><strong>Memory Strength:</strong> <span id="combined-memory"></span></p>
+        <p><strong>Last Practice:</strong> <span id="combined-practice"></span></p>
+        <p><strong>Next Practice:</strong> <span id="combined-next"></span></p>
+        <div class="chart-section">
+            <canvas id="learning-chart"></canvas>
+        </div>
+    </div>
+    
+    <div class="scheduled-topics-section">
+        <h3>Topic Clusters Scheduled for Review</h3>
+        {% if scheduled_clusters %}
+            {% for cluster in scheduled_clusters %}
+            <div class="topic-cluster">
+                {% if cluster|length > 1 %}
+                    <div class="cluster-header">Multi-topic Cluster ({{ cluster|length }} topics)</div>
+                {% endif %}
+                <ul class="scheduled-topics-list">
+                    {% for topic in cluster %}
+                    <li class="scheduled-topic-item">{{ topic.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-scheduled-topics">No topic clusters currently scheduled for review.</p>
+        {% endif %}
+    </div>
+    
+    <div class="review-summary">
+        {{ today_count }} topics due today • {{ three_days_count }} topics due in next 3 days • {{ week_count }} topics due in next week • {{ nodes|length }} total topics
+    </div>
+</div>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script>
+    const nodes = new vis.DataSet({{ nodes | tojson }});
+    const edges = new vis.DataSet({{ edges | tojson }});
+    const timeSeriesData = {{ time_series_data | tojson }};
+    
+    const container = document.getElementById('graph-network');
+    const data = { nodes: nodes, edges: edges };
+    
+    const options = {
+        nodes: {
+            shape: 'dot',
+            size: 16,
+            font: {
+                size: 14,
+                color: '#000000'
+            },
+            borderWidth: 2,
+            shadow: true
+        },
+        edges: {
+            arrows: 'to',
+            smooth: {
+                type: 'continuous'
+            },
+            font: {
+                size: 10,
+                align: 'middle'
+            }
+        },
+        physics: {
+            enabled: true,
+            stabilization: {
+                iterations: 100
+            },
+            barnesHut: {
+                gravitationalConstant: -2000,
+                centralGravity: 0.1,
+                springLength: 200,
+                springConstant: 0.05,
+                damping: 0.09
+            }
+        },
+        interaction: {
+            hover: true,
+            tooltipDelay: 200
+        }
+    };
+    
+    const network = new vis.Network(container, data, options);
+    
+    let learningChart = null;
+    
+    function drawChart(topicName, data) {
+        if (!data || data.length === 0) return;
+        
+        const ctx = document.getElementById('learning-chart').getContext('2d');
+        
+        // Destroy existing chart if it exists
+        if (learningChart) {
+            learningChart.destroy();
+        }
+        
+        // Use actual timestamps for proper 3-hour intervals
+        const labels = data.map(point => point.timestamp);
+        const chartData = data.map(point => point.recall * 100);
+        
+        learningChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Recall Probability',
+                    data: chartData,
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            displayFormats: {
+                                hour: 'MMM d, HH:mm',
+                                day: 'MMM d',
+                                week: 'MMM d',
+                                month: 'MMM yyyy'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Time',
+                            color: '#000000'
+                        },
+                        ticks: {
+                            color: '#000000'
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Recall Probability (%)',
+                            color: '#000000'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            },
+                            color: '#000000'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'PIT Recall Probability',
+                        color: '#000000'
+                    }
+                },
+                color: '#000000'
+            },
+            plugins: [{
+                id: 'todayLine',
+                afterDraw: function(chart) {
+                    const ctx = chart.ctx;
+                    const xAxis = chart.scales.x;
+                    const yAxis = chart.scales.y;
+                    
+                    // Get today's date
+                    const now = new Date();
+                    const x = xAxis.getPixelForValue(now);
+                    
+                    // Only draw if today is within the chart range
+                    if (x >= xAxis.left && x <= xAxis.right) {
+                        ctx.save();
+                        ctx.setLineDash([5, 5]);
+                        ctx.strokeStyle = 'rgba(128, 128, 128, 0.5)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(x, yAxis.top);
+                        ctx.lineTo(x, yAxis.bottom);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            }]
+        });
+    }
+    
+    network.on("click", function(params) {
+        if (params.nodes.length > 0) {
+            const nodeId = params.nodes[0];
+            const node = nodes.get(nodeId);
+            
+            document.getElementById('combined-title').textContent = node.label;
+            document.getElementById('combined-memory').textContent = (node.memory_strength * 100).toFixed(1) + '%';
+
+            const formatDate = (date, past) => {
+                const diffMs = past ? Date.now() - new Date(date) : new Date(date) - Date.now();
+                const days = Math.floor(diffMs / 86400000);
+                const hours = Math.floor((diffMs % 86400000) / 3600000);
+                return days > 0 ? `${days} days ${hours} hours ${past ? "ago" : "from now"}` : `${hours} hours ${past ? "ago" : "from now"}`;
+            }
+            
+            document.getElementById('combined-practice').textContent = formatDate(node.last_practice, true);
+            document.getElementById('combined-next').textContent = formatDate(node.next_practice, false);
+            
+            document.getElementById('combined-details').style.display = 'block';
+            
+            // Show chart if data exists
+            const topicData = timeSeriesData[node.label];
+            if (topicData && topicData.length > 0) {
+                drawChart(node.label, topicData);
+            }
+        } else {
+            document.getElementById('combined-details').style.display = 'none';
+        }
+    });
+</script>
+
+<style>
+.graph-container {
+    margin: 20px 0;
+}
+
+.graph-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+}
+
+.color-box {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.color-box.red { background-color: {{ legend_colors.red }}; }
+.color-box.yellow { background-color: {{ legend_colors.yellow }}; }
+.color-box.green { background-color: {{ legend_colors.green }}; }
+
+.combined-details {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.combined-details h3 {
+    margin: 0 0 10px 0;
+    color: #000000;
+}
+
+.combined-details p {
+    margin: 5px 0;
+    color: #000000;
+}
+
+.chart-section {
+    margin-top: 15px;
+}
+
+#learning-chart {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    height: 500px !important;
+}
+
+.scheduled-topics-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+}
+
+.scheduled-topics-section h3 {
+    margin: 0 0 15px 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+}
+
+.topic-cluster {
+    margin-bottom: 20px;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.cluster-header {
+    background: #f8f9fa;
+    padding: 8px 12px;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 1px solid #dee2e6;
+    font-size: 0.9rem;
+}
+
+.scheduled-topics-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.scheduled-topic-item {
+    padding: 8px 12px;
+    margin: 0;
+    background: white;
+    border-bottom: 1px solid #f1f3f4;
+    color: #495057;
+    font-weight: 500;
+}
+
+.scheduled-topic-item:last-child {
+    border-bottom: none;
+}
+
+.topic-cluster:last-child {
+    margin-bottom: 0;
+}
+
+.no-scheduled-topics {
+    color: #6c757d;
+    font-style: italic;
+    margin: 0;
+}
+
+.review-summary {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #dee2e6;
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-align: center;
+}
+</style>
+{% endblock %}
