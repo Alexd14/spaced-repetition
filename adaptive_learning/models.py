@@ -4,7 +4,10 @@ from typing import Any, Dict, List, Optional
 from pydantic import Field, field_validator
 from pydantic.dataclasses import dataclass
 
-from adaptive_learning.services.dspy_models import TopicExtraction, TopicPrerequisiteExtraction
+from adaptive_learning.services.dspy_models import (
+    TopicExtraction,
+    TopicPrerequisiteExtraction,
+)
 
 
 @dataclass(kw_only=True, frozen=True)

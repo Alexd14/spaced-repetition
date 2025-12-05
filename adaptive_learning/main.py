@@ -10,7 +10,8 @@ from adaptive_learning.services.forgetting_curve import (
     ForgettingCurveService,
 )
 from adaptive_learning.services.optimal_topics import (
-    LectureBasedTopicSelectionService, GreedyCoverageTopicService,
+    LectureBasedTopicSelectionService,
+    GreedyCoverageTopicService,
 )
 from adaptive_learning.services.problem_set import ProblemSetService
 from adaptive_learning.services.topic_extraction import TopicExtractionService
@@ -62,10 +63,12 @@ class AdaptiveLearningSystem:
         return self._graph
 
     def add_content(self, file_path: str, source_name: str) -> None:
-        topics_new, prerequisites_new, source = (
-            self.topic_service.get_new_topics_and_prerequisites_from_file(
-                file_path, self.topics, source_name, self.graph
-            )
+        (
+            topics_new,
+            prerequisites_new,
+            source,
+        ) = self.topic_service.get_new_topics_and_prerequisites_from_file(
+            file_path, self.topics, source_name, self.graph
         )
 
         # Save source first, then topics and prerequisites

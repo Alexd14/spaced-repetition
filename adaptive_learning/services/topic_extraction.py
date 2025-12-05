@@ -176,9 +176,10 @@ if __name__ == "__main__":
     topics = []
     prerequisites = []
     for md in mds:
-        topics_new, prerequisites_new = (
-            service.get_new_topics_and_prerequisites_from_file(md, topics)
-        )
+        (
+            topics_new,
+            prerequisites_new,
+        ) = service.get_new_topics_and_prerequisites_from_file(md, topics)
         topics.extend(topics_new)
         prerequisites.extend(prerequisites_new)
 
